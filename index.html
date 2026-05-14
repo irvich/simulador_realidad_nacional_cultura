@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador de Examen - Realidad Nacional y Cultura General</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --primary: #0f3d5e;
+      --primary-light: #145f8f;
+      --accent: #f4b400;
+      --success: #1b8a5a;
+      --danger: #c0392b;
+      --warning: #d68910;
+      --text: #1f2933;
+      --muted: #667085;
+      --border: #d9e2ec;
+      --soft: #eef4f8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, #eef4f8 0%, #f9fafb 100%);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--primary);
+      color: white;
+      padding: 24px 16px;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 1.8rem;
+    }
+
+    header p {
+      margin: 0;
+      color: #dbeafe;
+      font-size: 0.98rem;
+    }
+
+    .container {
+      max-width: 1050px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(15, 61, 94, 0.08);
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    .intro-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .stat {
+      background: var(--soft);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      border: 1px solid #dcebf3;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1.5rem;
+      color: var(--primary);
+    }
+
+    .stat span {
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+      align-items: center;
+    }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-light);
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+
+    .question-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 6px 18px rgba(15, 61, 94, 0.06);
+    }
+
+    .question-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      background: var(--primary);
+      color: white;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .question-text {
+      font-size: 1.03rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .options {
+      margin-top: 12px;
+      display: grid;
+      gap: 10px;
+    }
+
+    label.option {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fbfdff;
+      cursor: pointer;
+      transition: background 0.12s ease, border 0.12s ease;
+    }
+
+    label.option:hover {
+      background: #f0f7fb;
+      border-color: #aac9da;
+    }
+
+    input[type="radio"] {
+      margin-top: 4px;
+      transform: scale(1.12);
+    }
+
+    .result {
+      display: none;
+      border-radius: 16px;
+      padding: 22px;
+      border: 1px solid var(--border);
+      background: white;
+      box-shadow: 0 10px 30px rgba(15, 61, 94, 0.08);
+      margin-bottom: 18px;
+    }
+
+    .score {
+      font-size: 2rem;
+      font-weight: 800;
+      margin: 8px 0 0;
+    }
+
+    .approved {
+      color: var(--success);
+    }
+
+    .failed {
+      color: var(--danger);
+    }
+
+    .progress-wrap {
+      margin-top: 12px;
+      background: #e5e7eb;
+      height: 14px;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.35s ease;
+    }
+
+    .review-item {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 12px;
+      background: #fff;
+    }
+
+    .review-item.correct {
+      border-color: rgba(27, 138, 90, 0.45);
+      background: rgba(27, 138, 90, 0.06);
+    }
+
+    .review-item.incorrect {
+      border-color: rgba(192, 57, 43, 0.45);
+      background: rgba(192, 57, 43, 0.06);
+    }
+
+    .review-item.unanswered {
+      border-color: rgba(214, 137, 16, 0.45);
+      background: rgba(214, 137, 16, 0.08);
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(244, 246, 248, 0.95);
+      backdrop-filter: blur(6px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
+      margin-bottom: 18px;
+    }
+
+    .topbar-inner {
+      max-width: 1050px;
+      margin: 0 auto;
+      padding: 0 16px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .counter {
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      padding: 20px 16px 40px;
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 760px) {
+      .intro-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      header h1 {
+        font-size: 1.4rem;
+      }
+
+      .panel, .question-card, .result {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Simulador de Examen</h1>
+    <p>Realidad Nacional y Cultura General · 20 preguntas aleatorias de un banco de 100</p>
+  </header>
+
+  <div id="examTopbar" class="topbar hidden">
+    <div class="topbar-inner">
+      <span class="counter" id="answeredCounter">Respondidas: 0 / 20</span>
+      <div>
+        <button class="btn-success" onclick="finishExam()">Calificar examen</button>
+        <button class="btn-secondary" onclick="resetExam()">Nuevo simulacro</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+    <section id="intro" class="panel">
+      <h2>Instrucciones</h2>
+      <p>
+        Este simulador selecciona <strong>20 preguntas aleatorias</strong> del banco total de
+        <strong>100 preguntas</strong>. Cada pregunta vale <strong>1 punto</strong>. La calificación final es sobre
+        <strong>20 puntos</strong>. La nota mínima para aprobar es <strong>14/20</strong>.
+      </p>
+      <div class="intro-grid">
+        <div class="stat"><strong>100</strong><span>Preguntas en banco</span></div>
+        <div class="stat"><strong>20</strong><span>Preguntas por intento</span></div>
+        <div class="stat"><strong>20</strong><span>Puntaje máximo</span></div>
+        <div class="stat"><strong>14</strong><span>Mínimo aprobatorio</span></div>
+      </div>
+      <div class="actions">
+        <button class="btn-primary" onclick="startExam()">Iniciar simulacro</button>
+        <span class="small">Al iniciar, las preguntas y las opciones se mezclarán automáticamente.</span>
+      </div>
+    </section>
+
+    <section id="result" class="result"></section>
+    <section id="exam"></section>
+  </main>
+
+  <footer>
+    Simulador académico autónomo. Puede usarse sin conexión a internet después de guardar el archivo HTML.
+  </footer>
+
+  <script>
+    const PASSING_SCORE = 14;
+    const QUESTIONS_PER_EXAM = 20;
+
+    const questionBank = [
+      { q: "Los símbolos patrios principales del Ecuador son:", options: ["Escudo, himno y bandera", "Constitución, leyes y reglamentos", "Presidente, Asamblea y Corte Nacional", "Costa, Sierra, Amazonía y Galápagos"], answer: 0 },
+      { q: "La bandera nacional del Ecuador representa principalmente:", options: ["La identidad, soberanía y unidad nacional", "El sistema financiero nacional", "La división administrativa de los ministerios", "La deuda externa del país"], answer: 0 },
+      { q: "El escudo nacional del Ecuador es importante porque:", options: ["Simboliza elementos históricos, geográficos y republicanos del país", "Representa únicamente a una provincia", "Sustituye a la Constitución", "Define el presupuesto general del Estado"], answer: 0 },
+      { q: "El himno nacional cumple una función cívica porque:", options: ["Fortalece el sentido de identidad y pertenencia nacional", "Regula el comercio internacional", "Establece los límites marítimos", "Determina los impuestos nacionales"], answer: 0 },
+      { q: "La fundación de Quito, Guayaquil y Cuenca es estudiada porque estas ciudades:", options: ["Tienen relevancia histórica, política, económica y cultural", "Son las únicas ciudades del Ecuador", "Fueron fundadas en el siglo XXI", "No tienen relación con la historia nacional"], answer: 0 },
+      { q: "Quito tiene especial importancia para el Ecuador porque:", options: ["Es la capital de la República", "Es el principal puerto marítimo del país", "Es una isla del archipiélago de Galápagos", "Es sede de la OMI"], answer: 0 },
+      { q: "Guayaquil se caracteriza históricamente por su importancia:", options: ["Comercial, portuaria y económica", "Exclusivamente minera", "Antártica y científica", "Únicamente agrícola de altura"], answer: 0 },
+      { q: "Cuenca es reconocida por su relevancia:", options: ["Histórica, cultural y patrimonial", "Como capital marítima del Pacífico Sur", "Como sede principal de la ONU", "Como zona petrolera costera"], answer: 0 },
+      { q: "El primer presidente del Ecuador fue:", options: ["Juan José Flores", "Eloy Alfaro", "Gabriel García Moreno", "Vicente Rocafuerte"], answer: 0 },
+      { q: "Estudiar a los presidentes del Ecuador permite comprender:", options: ["La evolución política e institucional del país", "Únicamente la geografía física nacional", "Solo el sistema de parques nacionales", "La clasificación de especies marinas"], answer: 0 },
+      { q: "Los gobiernos militares en el Ecuador fueron períodos en los que:", options: ["Las Fuerzas Armadas asumieron el control del gobierno", "Se eliminó totalmente la administración pública", "Gobernaron exclusivamente organismos internacionales", "El país dejó de tener territorio marítimo"], answer: 0 },
+      { q: "La participación de la Marina en procesos históricos nacionales se relaciona con:", options: ["La defensa, control y protección de los intereses marítimos", "La administración de escuelas privadas", "La emisión de moneda nacional", "La regulación de bancos comerciales"], answer: 0 },
+      { q: "La Batalla de Jambelí se estudia dentro de la historia ecuatoriana por su relación con:", options: ["La memoria naval y la defensa nacional", "La fundación de Cuenca", "La creación del Banco Central", "La dolarización del año 2000"], answer: 0 },
+      { q: "El conflicto del Cenepa se relaciona principalmente con:", options: ["La defensa territorial y la soberanía nacional", "La creación de la ONU", "La fundación de Galápagos", "El inicio de la dolarización"], answer: 0 },
+      { q: "La identidad nacional se construye a partir de:", options: ["Símbolos, historia, territorio, cultura e instituciones", "Únicamente indicadores económicos", "Solo acuerdos comerciales", "Exclusivamente datos demográficos"], answer: 0 },
+      { q: "La Constitución de la República es:", options: ["La norma suprema del Estado ecuatoriano", "Un reglamento interno de una empresa", "Un tratado comercial privado", "Un manual turístico"], answer: 0 },
+      { q: "El Ecuador se define constitucionalmente como un Estado:", options: ["Constitucional de derechos y justicia", "Monárquico y hereditario", "Colonial y dependiente", "Sin organización jurídica"], answer: 0 },
+      { q: "Los Derechos Humanos son:", options: ["Derechos inherentes a toda persona por su condición humana", "Privilegios exclusivos de funcionarios públicos", "Normas aplicables solo en tiempos de guerra", "Beneficios únicamente económicos"], answer: 0 },
+      { q: "La Declaración Universal de Derechos Humanos se relaciona con:", options: ["La protección de la dignidad humana", "La administración portuaria", "La regulación de exportaciones petroleras", "La delimitación de manglares"], answer: 0 },
+      { q: "El Derecho Internacional Humanitario tiene como finalidad principal:", options: ["Limitar los efectos de los conflictos armados y proteger a las personas", "Regular únicamente el turismo internacional", "Definir precios de productos exportables", "Administrar las elecciones nacionales"], answer: 0 },
+      { q: "El principio de distinción en el Derecho Internacional Humanitario busca diferenciar entre:", options: ["Combatientes y población civil", "Provincias y cantones", "Ministerios y municipios", "Puertos y aeropuertos"], answer: 0 },
+      { q: "Las funciones del Estado ecuatoriano incluyen:", options: ["Ejecutiva, Legislativa, Judicial, Electoral y Transparencia y Control Social", "Marítima, fluvial, aérea, turística y comercial", "Petrolera, agrícola, minera, pesquera y financiera", "Municipal, barrial, privada y familiar"], answer: 0 },
+      { q: "La Función Ejecutiva está encabezada por:", options: ["El Presidente de la República", "La Corte Nacional de Justicia", "El Consejo Nacional Electoral", "La Asamblea Nacional"], answer: 0 },
+      { q: "La Función Legislativa tiene como una de sus atribuciones principales:", options: ["Elaborar leyes y fiscalizar", "Administrar justicia penal", "Dirigir operaciones militares", "Controlar directamente los puertos privados"], answer: 0 },
+      { q: "La Función Judicial tiene como finalidad:", options: ["Administrar justicia", "Elaborar el presupuesto familiar", "Dirigir la política exterior", "Organizar ferias turísticas"], answer: 0 },
+      { q: "El Consejo Nacional Electoral forma parte de la:", options: ["Función Electoral", "Función Judicial", "Función Ejecutiva", "Función Legislativa"], answer: 0 },
+      { q: "Los ministerios cumplen principalmente la función de:", options: ["Ejecutar políticas públicas en áreas específicas", "Dictar sentencias judiciales", "Reemplazar a la Constitución", "Administrar organismos internacionales"], answer: 0 },
+      { q: "El Ministerio de Defensa se relaciona principalmente con:", options: ["La política de defensa y seguridad nacional", "La administración de parques urbanos", "La emisión de moneda", "La regulación de universidades privadas"], answer: 0 },
+      { q: "La consulta popular es un mecanismo de:", options: ["Participación ciudadana directa", "Endeudamiento privado", "Comercio marítimo", "Control migratorio internacional"], answer: 0 },
+      { q: "El plebiscito y la consulta popular se parecen porque ambos:", options: ["Consultan a la ciudadanía mediante voto", "Sustituyen automáticamente a todas las leyes", "Son decisiones privadas de empresas", "Se aplican solo a exportaciones"], answer: 0 },
+      { q: "El Ecuador es considerado un país con territorio:", options: ["Continental, insular, amazónico y marítimo", "Únicamente desértico", "Exclusivamente antártico", "Sin salida al océano"], answer: 0 },
+      { q: "Los límites marítimos jurisdiccionales son importantes porque:", options: ["Determinan espacios de soberanía, derechos y responsabilidades del Estado en el mar", "Eliminan la necesidad de puertos", "Sustituyen los límites terrestres provinciales", "Regulan únicamente el transporte terrestre"], answer: 0 },
+      { q: "Las islas Galápagos son relevantes porque:", options: ["Tienen alto valor ecológico, científico, turístico y geopolítico", "Son una zona sin biodiversidad", "No forman parte del territorio ecuatoriano", "Son exclusivamente una base minera"], answer: 0 },
+      { q: "El Parque Nacional Galápagos tiene como finalidad principal:", options: ["Conservar ecosistemas y especies únicas", "Promover la explotación petrolera insular", "Sustituir a los municipios del país", "Regular la deuda externa"], answer: 0 },
+      { q: "Una reserva marina protege principalmente:", options: ["Ecosistemas, especies y recursos del medio marino", "Únicamente carreteras urbanas", "Centros financieros internacionales", "Edificios patrimoniales terrestres"], answer: 0 },
+      { q: "Los parques nacionales y áreas protegidas sirven para:", options: ["Conservar la biodiversidad y los ecosistemas", "Aumentar la contaminación industrial", "Eliminar los recursos naturales", "Sustituir a las Fuerzas Armadas"], answer: 0 },
+      { q: "Los manglares son ecosistemas importantes porque:", options: ["Protegen zonas costeras y sirven de hábitat para especies", "Son espacios sin valor ambiental", "Solo existen en la Sierra", "Impiden toda actividad pesquera legal"], answer: 0 },
+      { q: "Un recurso natural renovable es aquel que:", options: ["Puede regenerarse si se maneja adecuadamente", "Nunca se agota aunque se explote sin control", "Solo existe en el extranjero", "No tiene valor económico ni ambiental"], answer: 0 },
+      { q: "Un recurso natural no renovable es:", options: ["Petróleo", "Energía solar", "Viento", "Agua manejada sosteniblemente"], answer: 0 },
+      { q: "El calentamiento global se refiere a:", options: ["El aumento progresivo de la temperatura promedio del planeta", "La reducción de la actividad volcánica", "El crecimiento de la población urbana", "La creación de nuevas provincias"], answer: 0 },
+      { q: "Una consecuencia posible del cambio climático en Ecuador es:", options: ["Afectación a glaciares, costas, agricultura y biodiversidad", "Eliminación total de la biodiversidad de forma inmediata", "Desaparición de todas las ciudades en un día", "Creación automática de nuevos ministerios"], answer: 0 },
+      { q: "La capital de la provincia del Guayas es:", options: ["Guayaquil", "Quito", "Cuenca", "Manta"], answer: 0 },
+      { q: "La capital de la provincia de Pichincha es:", options: ["Quito", "Guayaquil", "Loja", "Portoviejo"], answer: 0 },
+      { q: "La capital de la provincia del Azuay es:", options: ["Cuenca", "Machala", "Ambato", "Ibarra"], answer: 0 },
+      { q: "El estudio de capitales del mundo permite fortalecer:", options: ["La cultura general y la comprensión geopolítica", "Únicamente el cálculo de inflación", "Solo la administración de sueldos", "La explotación forestal"], answer: 0 },
+      { q: "La dolarización consiste en:", options: ["Adoptar el dólar estadounidense como moneda de uso oficial", "Crear una moneda provincial", "Eliminar todo comercio exterior", "Sustituir las exportaciones por importaciones gratuitas"], answer: 0 },
+      { q: "Un efecto de la dolarización en Ecuador es:", options: ["La pérdida de política monetaria propia", "La eliminación de todos los impuestos", "El fin de las exportaciones", "La desaparición del sistema financiero"], answer: 0 },
+      { q: "El Producto Interno Bruto, PIB, mide:", options: ["El valor de los bienes y servicios finales producidos en un país", "El número de símbolos patrios", "La cantidad de ministerios existentes", "El tamaño de las islas Galápagos"], answer: 0 },
+      { q: "La inflación es:", options: ["El aumento generalizado y sostenido de los precios", "La reducción del número de provincias", "La creación de nuevos puertos", "El crecimiento de la flota naval"], answer: 0 },
+      { q: "Cuando la inflación aumenta, puede ocurrir que:", options: ["Disminuya el poder adquisitivo de la población", "Todos los precios bajen automáticamente", "Se elimine la deuda externa", "Desaparezcan los organismos internacionales"], answer: 0 },
+      { q: "Los productos de exportación son importantes porque:", options: ["Generan divisas e ingresos para la economía nacional", "Impiden el comercio internacional", "No tienen relación con la economía", "Solo se consumen dentro de una familia"], answer: 0 },
+      { q: "Entre los productos tradicionalmente relevantes de exportación ecuatoriana se encuentran:", options: ["Petróleo, banano, camarón, cacao y flores", "Nieve artificial, trigo ártico y carbón antártico", "Únicamente automóviles de lujo", "Solo maquinaria espacial"], answer: 0 },
+      { q: "El petróleo es considerado un recurso:", options: ["Natural no renovable", "Natural renovable ilimitado", "Cultural intangible", "Electoral"], answer: 0 },
+      { q: "La importancia económica del petróleo para Ecuador se debe a que:", options: ["Ha generado ingresos fiscales y divisas", "No tiene relación con el presupuesto público", "Solo se usa como símbolo patrio", "Es un organismo internacional"], answer: 0 },
+      { q: "La deuda externa se refiere a:", options: ["Obligaciones financieras contraídas con acreedores del exterior", "El número de habitantes de un país", "La cantidad de parques nacionales", "La extensión de los manglares"], answer: 0 },
+      { q: "Una deuda externa mal administrada puede afectar:", options: ["El presupuesto público y la inversión social", "El número de colores de la bandera", "La ubicación de Quito", "La existencia de Galápagos"], answer: 0 },
+      { q: "La población económicamente activa, PEA, está integrada por:", options: ["Personas que trabajan o buscan trabajo", "Personas que nunca participan en el mercado laboral", "Únicamente niñas y niños menores de edad", "Solo turistas extranjeros"], answer: 0 },
+      { q: "Para consultar datos oficiales de población del Ecuador se debe acudir principalmente al:", options: ["INEC", "Comité Olímpico Internacional", "Consejo de Seguridad de la ONU", "Registro de buques internacionales"], answer: 0 },
+      { q: "Para consultar datos oficiales de PIB, inflación y cuentas nacionales se debe acudir principalmente al:", options: ["Banco Central del Ecuador", "Parque Nacional Galápagos", "Ministerio de Cultura de otro país", "Una red social no verificada"], answer: 0 },
+      { q: "La migración es:", options: ["El desplazamiento de personas de un lugar a otro", "La creación de una provincia", "La firma de un tratado marítimo", "El aumento de precios internos"], answer: 0 },
+      { q: "Una causa frecuente de migración puede ser:", options: ["La búsqueda de mejores oportunidades laborales o de seguridad", "La existencia de símbolos patrios", "El cambio de nombre de una ciudad", "La división de funciones del Estado"], answer: 0 },
+      { q: "Un efecto positivo de la migración puede ser:", options: ["El envío de remesas al país de origen", "La eliminación de la cultura nacional", "El cierre automático de fronteras", "La desaparición de derechos humanos"], answer: 0 },
+      { q: "Un efecto social complejo de la migración puede ser:", options: ["Separación familiar y desafíos de integración", "Eliminación de toda actividad económica", "Desaparición de los organismos regionales", "Fin de los procesos electorales"], answer: 0 },
+      { q: "Los puertos son importantes para la economía porque:", options: ["Facilitan exportaciones, importaciones y comercio exterior", "Sustituyen a todas las carreteras del país", "Funcionan únicamente como sitios turísticos", "Eliminan la necesidad de aduanas"], answer: 0 },
+      { q: "Un puerto ecuatoriano de alta importancia comercial es:", options: ["Guayaquil", "Tulcán", "Latacunga", "Zamora"], answer: 0 },
+      { q: "Las Fuerzas Armadas tienen como misión esencial:", options: ["Defender la soberanía e integridad territorial del Estado", "Elaborar leyes tributarias", "Organizar elecciones presidenciales", "Administrar universidades privadas"], answer: 0 },
+      { q: "Durante el terremoto del 16 de abril de 2016, las Fuerzas Armadas apoyaron principalmente en:", options: ["Logística, seguridad, transporte y ayuda humanitaria", "Creación de nuevos impuestos", "Elaboración de tratados comerciales", "Emisión de moneda nacional"], answer: 0 },
+      { q: "La gestión de riesgos busca:", options: ["Prevenir, reducir, responder y recuperarse frente a desastres", "Aumentar la vulnerabilidad de la población", "Reemplazar la Constitución", "Eliminar los sistemas de emergencia"], answer: 0 },
+      { q: "Una amenaza natural que puede afectar al Ecuador es:", options: ["Terremoto", "Inflación jurídica", "Plebiscito comercial", "Deuda simbólica"], answer: 0 },
+      { q: "El apoyo humanitario militar en desastres debe orientarse a:", options: ["Proteger y asistir a la población afectada", "Sustituir permanentemente al gobierno civil", "Reducir la ayuda a los damnificados", "Impedir la coordinación institucional"], answer: 0 },
+      { q: "La seguridad nacional incluye la protección de:", options: ["Población, territorio, instituciones y recursos estratégicos", "Únicamente documentos privados", "Solo actividades deportivas", "Exclusivamente bienes personales"], answer: 0 },
+      { q: "La soberanía implica que el Estado:", options: ["Ejerce autoridad legítima sobre su territorio y espacios jurisdiccionales", "Depende totalmente de empresas extranjeras", "Carece de Constitución", "No tiene límites reconocidos"], answer: 0 },
+      { q: "El control de espacios marítimos por parte de la Armada contribuye a:", options: ["Seguridad, soberanía y protección de recursos", "La eliminación del comercio exterior", "La reducción de derechos ciudadanos", "La desaparición de los puertos"], answer: 0 },
+      { q: "Una respuesta eficaz ante desastres requiere:", options: ["Coordinación institucional, logística y comunicación", "Improvisación permanente sin planificación", "Ausencia total de información", "Eliminación de simulacros"], answer: 0 },
+      { q: "La protección de infraestructura estratégica se relaciona con:", options: ["Seguridad nacional y continuidad del Estado", "Exclusivamente decoración urbana", "Solo actividades recreativas", "La eliminación de servicios públicos"], answer: 0 },
+      { q: "La ONU es una organización internacional orientada a:", options: ["Paz, seguridad, derechos humanos y cooperación internacional", "Administración exclusiva de bancos privados", "Producción petrolera nacional", "Gobierno directo de provincias ecuatorianas"], answer: 0 },
+      { q: "La OMI se relaciona principalmente con:", options: ["Seguridad marítima, navegación y prevención de contaminación por buques", "Administración de escuelas rurales", "Regulación de elecciones nacionales", "Control de precios de alimentos"], answer: 0 },
+      { q: "El FMI se relaciona principalmente con:", options: ["Estabilidad macroeconómica, financiamiento y asistencia técnica", "Conservación de manglares exclusivamente", "Administración de símbolos patrios", "Regulación de himnos nacionales"], answer: 0 },
+      { q: "La OMC se encarga principalmente de:", options: ["Normas del comercio internacional", "Administración de bases militares", "Organización de elecciones internas", "Regulación de parques nacionales"], answer: 0 },
+      { q: "La CPPS se relaciona con:", options: ["Cooperación marítima en el Pacífico Sur", "Administración de capitales europeas", "Control de inflación interna", "Producción exclusiva de petróleo"], answer: 0 },
+      { q: "Las OROPS están vinculadas con:", options: ["Ordenación y conservación pesquera regional", "Administración de hospitales nacionales", "Diseño de símbolos patrios", "Elaboración de himnos provinciales"], answer: 0 },
+      { q: "La participación de Ecuador en organismos internacionales permite:", options: ["Cooperación, negociación y defensa de intereses nacionales", "Aislamiento total del sistema mundial", "Eliminación de relaciones diplomáticas", "Desaparición del comercio exterior"], answer: 0 },
+      { q: "El Ecuador en la Antártida se relaciona principalmente con:", options: ["Investigación científica y presencia internacional", "Extracción masiva de petróleo ecuatoriano continental", "Administración de puertos amazónicos", "Sustitución de Galápagos"], answer: 0 },
+      { q: "La geopolítica estudia la relación entre:", options: ["Territorio, poder, recursos e intereses estratégicos", "Música, literatura y pintura únicamente", "Deportes, entretenimiento y moda", "Trámites domésticos familiares"], answer: 0 },
+      { q: "La política exterior de un Estado se refiere a:", options: ["La forma en que se relaciona con otros Estados y organismos internacionales", "La organización interna de una vivienda", "La administración de una empresa pequeña", "El diseño de uniformes escolares"], answer: 0 },
+      { q: "Los intereses marítimos del Ecuador incluyen:", options: ["Puertos, pesca, navegación, comercio, recursos marinos y seguridad marítima", "Solo edificios históricos de la Sierra", "Únicamente carreteras de montaña", "Exclusivamente actividades bancarias privadas"], answer: 0 },
+      { q: "La CONVEMAR es:", options: ["La Convención de las Naciones Unidas sobre el Derecho del Mar", "Un banco privado ecuatoriano", "Un ministerio provincial", "Una empresa pesquera artesanal"], answer: 0 },
+      { q: "La CONVEMAR regula temas relacionados con:", options: ["Espacios marítimos, navegación, recursos marinos y derechos de los Estados", "Elección de alcaldes", "Educación primaria nacional", "Precios de productos agrícolas internos"], answer: 0 },
+      { q: "La zona económica exclusiva se relaciona con:", options: ["Derechos del Estado sobre recursos naturales en un espacio marítimo determinado", "Elecciones de autoridades locales", "Administración de barrios urbanos", "Creación de símbolos provinciales"], answer: 0 },
+      { q: "El mar territorial se entiende como:", options: ["Una franja marítima adyacente a la costa donde el Estado ejerce soberanía", "Una zona sin control jurídico", "Un espacio exclusivamente turístico sin regulación", "Una región montañosa continental"], answer: 0 },
+      { q: "La pesca ilegal afecta al Ecuador porque:", options: ["Perjudica recursos marinos, economía, soberanía y sostenibilidad", "Mejora automáticamente la conservación marina", "No tiene impacto ambiental ni económico", "Aumenta la seguridad marítima sin control"], answer: 0 },
+      { q: "La pesca no declarada y no reglamentada se considera problemática porque:", options: ["Evade controles y dificulta la conservación de especies", "Fortalece siempre la pesca responsable", "No afecta a ningún ecosistema", "Es igual a la pesca científica autorizada"], answer: 0 },
+      { q: "La pesca industrial se diferencia de la pesca artesanal porque generalmente:", options: ["Opera con mayor escala, tecnología y capacidad de captura", "Se realiza solo con anzuelos domésticos", "No requiere regulación alguna", "No tiene impacto económico"], answer: 0 },
+      { q: "La llamada guerra del atún se relaciona con:", options: ["Conflictos sobre pesca, jurisdicción marítima y actividad atunera industrial", "Una guerra por capitales provinciales", "La fundación de Quito", "La creación de ministerios"], answer: 0 },
+      { q: "La Ley Orgánica de Navegación, Gestión, Seguridad y Protección Marítima y Fluvial regula principalmente:", options: ["Actividades de navegación, seguridad y protección en espacios acuáticos", "Exclusivamente la educación secundaria", "Los símbolos patrios", "La inflación mensual"], answer: 0 },
+      { q: "La seguridad marítima busca proteger:", options: ["La navegación, la vida humana, los bienes, el ambiente y los intereses marítimos", "Solo documentos escolares", "Únicamente actividades de montaña", "Exclusivamente procesos electorales"], answer: 0 },
+      { q: "El control marítimo permite al Estado:", options: ["Vigilar actividades, prevenir ilícitos y proteger recursos", "Eliminar toda navegación legal", "Sustituir la función legislativa", "Reducir la biodiversidad marina"], answer: 0 },
+      { q: "Los límites continentales y marítimos son importantes porque:", options: ["Definen el alcance territorial y jurisdiccional del Estado", "Eliminan la necesidad de soberanía", "Impiden toda relación internacional", "Sustituyen los Derechos Humanos"], answer: 0 },
+      { q: "La economía azul se relaciona con:", options: ["El aprovechamiento sostenible de los recursos y actividades vinculadas al mar", "La eliminación de toda actividad pesquera", "La producción exclusiva de bienes terrestres", "El cierre de puertos nacionales"], answer: 0 },
+      { q: "El estudio de Realidad Nacional y Cultura General es importante para un miembro de la Armada porque:", options: ["Fortalece identidad, criterio cívico, comprensión territorial y defensa de la soberanía", "Sustituye toda formación técnica militar", "Elimina la necesidad de conocer la Constitución", "Se limita únicamente a memorizar capitales"], answer: 0 }
+    ];
+
+    let currentExam = [];
+    let finished = false;
+
+    function shuffleArray(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function prepareQuestion(originalQuestion, originalIndex) {
+      const optionObjects = originalQuestion.options.map((text, index) => ({
+        text,
+        isCorrect: index === originalQuestion.answer
+      }));
+
+      const shuffledOptions = shuffleArray(optionObjects);
+      const newAnswerIndex = shuffledOptions.findIndex(option => option.isCorrect);
+
+      return {
+        id: originalIndex + 1,
+        q: originalQuestion.q,
+        options: shuffledOptions.map(option => option.text),
+        answer: newAnswerIndex
+      };
+    }
+
+    function startExam() {
+      finished = false;
+      document.getElementById("intro").classList.add("hidden");
+      document.getElementById("result").style.display = "none";
+      document.getElementById("result").innerHTML = "";
+      document.getElementById("examTopbar").classList.remove("hidden");
+
+      const indexedQuestions = questionBank.map((question, index) => ({ question, index }));
+      currentExam = shuffleArray(indexedQuestions)
+        .slice(0, QUESTIONS_PER_EXAM)
+        .map(item => prepareQuestion(item.question, item.index));
+
+      renderExam();
+      updateCounter();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderExam() {
+      const examContainer = document.getElementById("exam");
+      examContainer.innerHTML = currentExam.map((item, index) => `
+        <article class="question-card">
+          <div class="question-header">
+            <p class="question-text">${index + 1}. ${escapeHtml(item.q)}</p>
+            <span class="badge">Banco #${item.id}</span>
+          </div>
+          <div class="options">
+            ${item.options.map((option, optionIndex) => `
+              <label class="option">
+                <input type="radio" name="q${index}" value="${optionIndex}" onchange="updateCounter()" />
+                <span><strong>${String.fromCharCode(65 + optionIndex)}.</strong> ${escapeHtml(option)}</span>
+              </label>
+            `).join("")}
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function updateCounter() {
+      const answered = currentExam.filter((_, index) => {
+        return document.querySelector(`input[name="q${index}"]:checked`);
+      }).length;
+      document.getElementById("answeredCounter").textContent = `Respondidas: ${answered} / ${QUESTIONS_PER_EXAM}`;
+    }
+
+    function finishExam() {
+      if (finished) return;
+
+      const unanswered = currentExam.filter((_, index) => !document.querySelector(`input[name="q${index}"]:checked`)).length;
+
+      if (unanswered > 0) {
+        const confirmFinish = confirm(`Tiene ${unanswered} pregunta(s) sin responder. ¿Desea calificar de todos modos?`);
+        if (!confirmFinish) return;
+      }
+
+      finished = true;
+      let score = 0;
+      const review = currentExam.map((item, index) => {
+        const selected = document.querySelector(`input[name="q${index}"]:checked`);
+        const selectedIndex = selected ? Number(selected.value) : null;
+        const isCorrect = selectedIndex === item.answer;
+        if (isCorrect) score++;
+
+        return {
+          number: index + 1,
+          bankId: item.id,
+          question: item.q,
+          selectedIndex,
+          correctIndex: item.answer,
+          selectedText: selectedIndex === null ? "Sin responder" : item.options[selectedIndex],
+          correctText: item.options[item.answer],
+          isCorrect,
+          unanswered: selectedIndex === null
+        };
+      });
+
+      renderResult(score, review);
+      disableInputs();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderResult(score, review) {
+      const result = document.getElementById("result");
+      const approved = score >= PASSING_SCORE;
+      const percentage = Math.round((score / QUESTIONS_PER_EXAM) * 100);
+      const statusClass = approved ? "approved" : "failed";
+      const statusText = approved ? "APROBADO" : "NO APROBADO";
+      const message = approved
+        ? "Excelente. Alcanzó el puntaje mínimo requerido."
+        : "Debe reforzar los contenidos y volver a practicar.";
+
+      result.style.display = "block";
+      result.innerHTML = `
+        <h2>Resultado del simulacro</h2>
+        <p class="score ${statusClass}">${score} / 20 · ${statusText}</p>
+        <p>${message}</p>
+        <div class="progress-wrap"><div class="progress-bar" style="width: ${percentage}%;"></div></div>
+        <p class="small">Porcentaje obtenido: ${percentage}%. Mínimo requerido: ${PASSING_SCORE}/20.</p>
+        <div class="actions">
+          <button class="btn-primary" onclick="resetExam()">Nuevo simulacro</button>
+          <button class="btn-secondary" onclick="printResult()">Imprimir resultado</button>
+        </div>
+        <h3>Revisión de respuestas</h3>
+        ${review.map(item => {
+          const stateClass = item.unanswered ? "unanswered" : item.isCorrect ? "correct" : "incorrect";
+          const stateText = item.unanswered ? "Sin responder" : item.isCorrect ? "Correcta" : "Incorrecta";
+          return `
+            <div class="review-item ${stateClass}">
+              <strong>${item.number}. ${escapeHtml(item.question)}</strong>
+              <p><strong>Estado:</strong> ${stateText} · <span class="small">Pregunta del banco #${item.bankId}</span></p>
+              <p><strong>Su respuesta:</strong> ${item.selectedIndex === null ? "Sin responder" : String.fromCharCode(65 + item.selectedIndex) + ". " + escapeHtml(item.selectedText)}</p>
+              <p><strong>Respuesta correcta:</strong> ${String.fromCharCode(65 + item.correctIndex)}. ${escapeHtml(item.correctText)}</p>
+            </div>
+          `;
+        }).join("")}
+      `;
+    }
+
+    function disableInputs() {
+      document.querySelectorAll("input[type='radio']").forEach(input => {
+        input.disabled = true;
+      });
+    }
+
+    function resetExam() {
+      startExam();
+    }
+
+    function printResult() {
+      window.print();
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>
